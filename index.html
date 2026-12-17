@@ -1,0 +1,485 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PICS: a billion-scale 3D point cloud dataset of synthetic indoor environments</title>
+  <meta name="description" content="PICS is a billion-point synthetic indoor point cloud dataset for pretraining 3D segmentation models.">
+  <meta property="og:title" content="PICS: synthetic indoor point clouds at billion scale">
+  <meta property="og:image" content="assets/teaser.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+
+<body>
+
+<!-- Table of contents -->
+  <nav class="table_of_contents" id="table-of-contents" aria-label="Table of contents">
+  <details>
+    <summary><span id="toc-title">☰ Table of Contents</span></summary>
+    <div class="toc_dropdown">
+      <a href="#abstract">Abstract</a>
+      <a href="#dataset_statistics">📈 Dataset Statistics</a>
+      <a href="#howpicsbuilt">🤔 How PICS is built</a>
+      <a href="#gallery">📷 Gallery</a>
+      <a href="#pretraining_on_ipcs">⚙️ Pretraining & Finetuning</a>
+      <a href="#code_and_data">🖥️ Code and data</a>
+      <a href="#cite">📝 Citation</a>
+      <a href="#wrap">💳 Acknowledgments</a>
+    </div>
+  </details>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>PICS</h1>
+    <p class="subtitle">A billion-scale 3D point cloud dataset of synthetic indoor environments</p>
+
+<!-- Author's and affliation -->
+    <p class="authors">
+      <a href="https://www.linkedin.com/in/maxime-m%C3%A9rizette-b68824350/">Mérizette Maxime</a><sup>1,2</sup>,
+      <a href="https://nicolas.audebert.at/">Nicolas Audebert</a><sup>3</sup>,
+      <a href="https://www.linkedin.com/in/pierre-kervella-145a4851/">Pierre Kervella</a><sup>1</sup>,
+      <a href="https://www.esgt.cnam.fr/recherche/personnel/jerome-verdun-718884.kjsp">Jérome Verdun</a><sup>1</sup>
+    </p>
+    <p class="affiliation"><sup>1</sup> Conservatoire national des arts et métiers, GeF, UR4630, F-72000 Le Mans, France &nbsp; <br>
+                          <sup>2</sup> QUARTA, F-35136 Saint Jacques de la Lande, France &nbsp; <br>
+                          <sup>3</sup> Univ. Gustave Eiffel, ENSG, IGN, LASTIG, F-77454 Marne-la-Vallée, France &nbsp;</p>
+    <p class="venue" style="font-weight: bold;">🎉 Accepted to 3DV 2027</p>
+
+    <nav class="buttons" aria-label="Project links">
+      <a class="button" href="#">Paper</a>
+      <a class="button" href="https://huggingface.co/datasets/merizetm/PICS">Dataset 🤗</a>
+      <details class="dropdown">
+        <summary class="button">Code</summary>
+        <div class="menu">
+          <a href="https://github.com/merizetm/PICS_pointcloud_generation">Point cloud generation<small>Simulated TLS scanning in Blender</small></a>
+          <a href="https://github.com/merizetm/PICS_infinigen">Scene generation<small>Procedural indoor scenes</small></a>
+        </div>
+      </details>
+      <a class="button ghost" href="https://huggingface.co/datasets/merizetm/TinyPICS">Tiny version of PICS</a>
+    
+      <a class="button ghost" href="https://huggingface.co/datasets/merizetm/3D_PICS" aria-disabled="false">3D Scene 🏠</a>
+    </nav>
+  </div>
+
+
+  <!-- The must have: a viewer of a scene 164970  -->
+  <div class="wrap wide">
+    <div class="viewer">
+      <canvas id="cloud" role="img" aria-label="Automatic walkthrough of a synthetic indoor point cloud scene"></canvas>
+      <div class="viewer-bar">
+        <span id="hint">Automatic walkthrough of one PICS scene</span>
+        <div class="toggle" role="group" aria-label="Colour mode">
+          <button type="button" data-mode="sem" aria-pressed="true">Semantic labels</button>
+          <button type="button" data-mode="rgb" aria-pressed="false">Intensity</button>
+        </div>
+      </div>  <!-- end of viewer-bar -->
+    </div>    <!-- end of viewer -->
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- A short abstract -->
+  <section id="abstract">
+    <h2>Abstract</h2>
+    <p>We present <em>PICS (<strong>P</strong>rocedural <strong>I</strong>ndoor Point <strong>C</strong>loud <strong>S</strong>ynthesis)</em>, a dataset entirely generated and labeled without any human input, focusing on challenging indoor residential environments.
+    PICS achieves a high-level of diversity thanks to procedural generation, allowing us to generate a virtually infinite number of 3D scenes without human action. PICS covers more than 65 billion points over <span>100,000&nbsp;m<sup>2</sup></span>, labeled across 80 semantic classes, thus making it the largest indoor synthetic point clouds dataset for instance and semantic segmentation.</p>
+  </section>
+
+  <!-- Some statistics for PICS -->
+  <section id="dataset_statistics">
+  <h2>📈 Dataset Statistics</h2>
+  <p>PICS covers more than <em>100,000 m²</em> across 387 scenes of different sizes.</p>
+
+  <div class="stats" aria-label="Dataset statistics">
+    <div><b>65 B</b><span>points</span></div>
+    <div><b>387</b><span>scenes</span></div>
+    <div><b>80</b><span>semantic classes</span></div>
+    <div><b>104&thinsp;831 m²</b><span>scene area</span></div>
+  </div>
+   <!-- Some statistics for PICS -->
+  <h3>Per-scene statistics</h3>
+  <div class="table-wrap">
+    <table class="stats-table">
+      <thead>
+        <tr><th><b>Statistics</b></th> <th><b>Min</b></th> <th><b>Max</b></th> <th><b>Mean</b></th> <th><b>Std</b></th> <th class="grey"><b>Total</b></th></tr>
+      </thead>
+      <tbody>
+        <tr><td><img src="assets/object-ungroup.svg" class="cell-icon"> Scene area (m<sup>2</sup>)</td> <td>132.4</td> <td>789.8</td> <td>270.9</td> <td>117.6</td> <td class="grey">104&thinsp;831</td></tr>
+        <tr><td><img src="assets/circle-notch.svg" class="cell-icon">Points per scene 10<sup>6</sup></td> <td>65.8</td> <td>531.5</td> <td>169.9</td> <td>81.6</td> <td class="grey">65&thinsp;700&thinsp;182</td></tr>
+        <tr><td><img src="assets/cubes.svg" class="cell-icon">Objects per scene</ts> <td>279</td> <td>1&thinsp;636</td> <td>835</td> <td>300</td> <td class="grey">5&thinsp;915&thinsp;228</td></tr>
+        <tr><td><img src="assets/house.svg" class="cell-icon">Rooms per scene</td> <td>5</td> <td>33</td> <td>11</td> <td>5</td> <td class="grey">4&thinsp;147</td></tr>
+      </tbody>
+      <caption>Statistics of PICS per scene. The number of objects does not include structural elements.</caption>
+    </table>
+  </div>
+
+  <h3>Points per semantic class</h3>
+
+  <figure class="bars" role="img" aria-label="PICS_number_of_points">
+  <div class="plot">
+    <div class="group"><div class="bar a" data-value="22907060790"><span></span></div><p>ceiling</p></div> 
+    <div class="group"><div class="bar a" data-value="19560314591"><span></span></div><p>wall</p></div>
+    <div class="group"><div class="bar a" data-value="6140441037"><span></span></div><p>floor</p></div>
+    <div class="group"><div class="bar a" data-value="2350548474"><span></span></div><p>panel door</p></div>
+    <div class="group"><div class="bar b" data-value="1914890023"><span></span></div><p>scan artifacts</p></div>
+    <div class="group"><div class="bar a" data-value="1895934739"><span></span></div><p>louver door</p></div>
+    <div class="group"><div class="bar a" data-value="1655395071"><span></span></div><p>window</p></div>
+    <div class="group"><div class="bar a" data-value="1163475082"><span></span></div><p>lite door</p></div>
+    <div class="group"><div class="bar a" data-value="984736208"><span></span></div><p>glass door</p></div>
+    <div class="group"><div class="bar c" data-value="716027665"><span></span></div><p>large shelf</p></div>
+    <div class="group"><div class="bar c" data-value="689200413"><span></span></div><p>cabinet</p></div>
+    <div class="group"><div class="bar c" data-value="684611429"><span></span></div><p>rug</p></div>
+    <div class="group"><div class="bar a" data-value="528715679"><span></span></div><p>coving</p></div>
+    <!-- (12,528715679)     % coving -->
+    <div class="group"><div class="bar c" data-value="387996364"><span></span></div><p>cell shelf</p></div>
+    <div class="group"><div class="bar c" data-value="305245811"><span></span></div><p>bookcase</p></div>
+    <div class="group"><div class="bar a" data-value="278241369"><span></span></div><p>base board</p></div>
+    <!-- (16,259896380)(17,233764560)(18,204371337)(19,203444785) -->
+     <!-- wall art,kitchen cabinet,mirror,ceiling  light, -->
+    <div class="group"><div class="bar c" data-value="259896380"><span></span></div><p>wall art</p></div>
+    <div class="group"><div class="bar c" data-value="233764560"><span></span></div><p>kitchen cabinet</p></div>
+    <div class="group"><div class="bar c" data-value="204371337"><span></span></div><p>mirror</p></div>
+    <div class="group"><div class="bar c" data-value="203444785"><span></span></div><p>ceiling light</p></div>
+    <!-- (20,200330143)(21,199003939)(22,163446420)(23,141488967)(24,141067382)(25,129058388)(26,127752200)(27,116390497) -->
+     <!-- kitchen space,table dining,chair,standing sink,sofa,blanket,bed, bookstack,  -->
+    <div class="group"><div class="bar c" data-value="200330143"><span></span></div><p>kitchen space</p></div>
+    <div class="group"><div class="bar c" data-value="199003939"><span></span></div><p>table dining</p></div>
+    <div class="group"><div class="bar c" data-value="163446420"><span></span></div><p>chair</p></div>
+    <div class="group"><div class="bar c" data-value="141488967"><span></span></div><p>standing sink</p></div>
+    <div class="group"><div class="bar c" data-value="141067382"><span></span></div><p>sofa</p></div>
+    <div class="group"><div class="bar c" data-value="129058388"><span></span></div><p>blanket</p></div>
+    <div class="group"><div class="bar c" data-value="127752200"><span></span></div><p>bed</p></div>
+    <div class="group"><div class="bar c" data-value="116390497"><span></span></div><p>bookstack</p></div>
+    
+    <!-- (28,112823632)(29,111709384)(30,108598302)(31,106423900)(32,100625129)(33,88330273)(34,74934611)(35,70998324)(36,70599622) -->
+     <!-- bathtub,fruit,box comforter,large planter,toilet,oven,comforter,bottle,nature trinkets, -->
+    <div class="group"><div class="bar c" data-value="112823632"><span></span></div><p>bathtub</p></div>
+    <div class="group"><div class="bar c" data-value="111709384"><span></span></div><p>fruit</p></div>
+    <div class="group"><div class="bar c" data-value="108598302"><span></span></div><p>box comforter</p></div>
+    <div class="group"><div class="bar c" data-value="106423900"><span></span></div><p>large planter</p></div>
+    <div class="group"><div class="bar c" data-value="100625129"><span></span></div><p>toilet</p></div>
+    <div class="group"><div class="bar c" data-value="88330273"><span></span></div><p>oven</p></div>
+    <div class="group"><div class="bar c" data-value="74934611"><span></span></div><p>comforter</p></div>
+    <div class="group"><div class="bar c" data-value="70998324"><span></span></div><p>bottle</p></div>
+    <div class="group"><div class="bar c" data-value="70599622"><span></span></div><p>nature trinkets</p></div>
+
+     <!-- (37,57614110)(38,56424680)(39,40679487)(40,38266430)(41,29607496)(42,29106343)(43,28203385)(44,27488908)(45,26595840)(46,22046304) -->
+    <!-- book column,mattress, planter,desk lamp,dishwasher,pillow,desk,bowl,fridge,tv stand -->
+    <div class="group"><div class="bar c" data-value="57614110"><span></span></div><p>book column</p></div>
+    <div class="group"><div class="bar c" data-value="56424680"><span></span></div><p>mattress</p></div>
+    <div class="group"><div class="bar c" data-value="40679487"><span></span></div><p>planter</p></div>
+    <div class="group"><div class="bar c" data-value="38266430"><span></span></div><p>desk lamp</p></div>
+    <div class="group"><div class="bar c" data-value="29607496"><span></span></div><p>dishwasher</p></div>
+    <div class="group"><div class="bar c" data-value="29106343"><span></span></div><p>pillow</p></div>
+    <div class="group"><div class="bar c" data-value="28203385"><span></span></div><p>desk</p></div>
+    <div class="group"><div class="bar c" data-value="27488908"><span></span></div><p>bowl</p></div>
+    <div class="group"><div class="bar c" data-value="26595840"><span></span></div><p>frdige</p></div>
+    <div class="group"><div class="bar c" data-value="22046304"><span></span></div><p>tv stand</p></div>
+
+    <!-- (47,19931338)      % spiral stairs -->
+    <div class="group"><div class="bar a" data-value="19931338"><span></span></div><p>spiral stairs</p></div>
+    <!-- (48,17340309)      % straight stairs -->
+    <div class="group"><div class="bar a" data-value="17340309"><span></span></div><p>straight stairs</p></div>
+    <!-- (49,16387819) (50,14940715)(51,12663357)(52,12133528)(53,12067441)
+    kitchen island,floor lamp,hardware,monitor,vase -->
+    <div class="group"><div class="bar c" data-value="16387819"><span></span></div><p>kitchen island</p></div>
+    <div class="group"><div class="bar c" data-value="14940715"><span></span></div><p>floor lamp</p></div>
+    <div class="group"><div class="bar c" data-value="12663357"><span></span></div><p>hardware</p></div>
+    <div class="group"><div class="bar c" data-value="12133528"><span></span></div><p>monitor</p></div>
+    <div class="group"><div class="bar c" data-value="12067441"><span></span></div><p>vase</p></div>
+    <!-- (54,9513809)       % cantilever stairs -->
+    <div class="group"><div class="bar a" data-value="9513809"><span></span></div><p>cantilever stairs</p></div>
+    <!-- (55,9189841)(56,9074064)(57,7798665)(58,6838258)(59,6025378)(60,5915271)(61,5758132) -->
+     <!-- pot,tv,meshed,foodbox,fruit container,microwave,towel, -->
+    <div class="group"><div class="bar c" data-value="9189841"><span></span></div><p>jar</p></div>
+    <div class="group"><div class="bar c" data-value="9074064"><span></span></div><p>sidetable</p></div>
+    <div class="group"><div class="bar c" data-value="7798665"><span></span></div><p>pan</p></div>
+    <div class="group"><div class="bar c" data-value="6838258"><span></span></div><p>food bag</p></div>
+    <div class="group"><div class="bar c" data-value="6025378"><span></span></div><p>ballon</p></div>
+    <div class="group"><div class="bar c" data-value="5915271"><span></span></div><p>coffee table</p></div>
+    <div class="group"><div class="bar c" data-value="5758132"><span></span></div><p>sink</p></div>
+    <!-- (62,5256265)(63,4998150)(64,4711095)(65,4209095)(66,4161679)(67,4111199)(68,3988721)(69,3745865)(70,3415658)(71,2795965) -->
+    <!-- jar,sidetable,pan,food bag,balloon,coffee table,sink,wineglass,cup,can, -->
+    <div class="group"><div class="bar c" data-value="5256265"><span></span></div><p>jar</p></div>
+    <div class="group"><div class="bar c" data-value="4998150"><span></span></div><p>sidetable</p></div>
+    <div class="group"><div class="bar c" data-value="4711095"><span></span></div><p>pan</p></div>
+    <div class="group"><div class="bar c" data-value="4209095"><span></span></div><p>food bag</p></div>
+    <div class="group"><div class="bar c" data-value="4161679"><span></span></div><p>ballon</p></div>
+    <div class="group"><div class="bar c" data-value="4111199"><span></span></div><p>coffee table</p></div>
+    <div class="group"><div class="bar c" data-value="3988721"><span></span></div><p>sink</p></div>
+    <div class="group"><div class="bar c" data-value="3745865"><span></span></div><p>wineglass</p></div>
+    <div class="group"><div class="bar c" data-value="3415658"><span></span></div><p>cup</p></div>
+    <div class="group"><div class="bar c" data-value="2795965"><span></span></div><p>can</p></div>
+
+    <!-- (72,2203002)(73,1866613)(74,1652805)(75,1151144)(76,1085701)(77,946053)(78,364599)(79,15539) -->
+    <!-- plate,office chair,knife,chopsticks,fork,spoon,tap,bar chair -->
+    <div class="group"><div class="bar c" data-value="2203002"><span></span></div><p>plate</p></div>
+    <div class="group"><div class="bar c" data-value="1866613"><span></span></div><p>office chair</p></div>
+    <div class="group"><div class="bar c" data-value="1652805"><span></span></div><p>knife</p></div>
+    <div class="group"><div class="bar c" data-value="1151144"><span></span></div><p>chopsticks</p></div>
+    <div class="group"><div class="bar c" data-value="1085701"><span></span></div><p>fork</p></div>
+    <div class="group"><div class="bar c" data-value="946053"><span></span></div><p>spoon</p></div>
+    <div class="group"><div class="bar c" data-value="364599"><span></span></div><p>tap</p></div>
+    <div class="group"><div class="bar c" data-value="15539"><span></span></div><p>bar chair</p></div>
+  </div>
+  <figcaption>
+    <span class="key a"></span> Structural element; <span class="key b"></span> Scan artifact ; <span class="key c"></span> Other classes
+  </figcaption>
+</figure>
+
+  <!-- A short explanation of the PICS dataset construction -->
+  <section id="howpicsbuilt">
+    <h2>🤔 How PICS is built</h2>
+    <p>PICS achieves a high-level of diversity thanks to procedural generation, allowing us to generate a virtually infinite number of 3D scenes without human action.
+    We then produce realistic 3D point clouds using physics-based simulation based on virtual TLS sensors, to reproduce the high-density clouds, artifacts and occlusions found in real scans.</p>
+    <figure class="ph">
+      <img src="assets/tls_scan_path.jpg" alt="Generation pipeline from procedural scene to labelled point cloud" onerror="this.remove()">
+      <figcaption>Illustration of our TLS acquisition process, which mimics how human surveyors scan buildings. (1) We perform a TLS scan of one room. (2) We open the door to the next room and perform a scan at the threshold. (3) We complete the TLS acquisition within the new room.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Some images of the dataset -->
+  <section id="gallery">
+    <h2>📷 Gallery</h2>
+    <p>Same scene, three views: 3D indoor scene, semantic labels, intensity.</p>
+    <div class="gallery">
+      <figure class="ph"><img src="assets/8bd4101_kitchen.png" alt="Scene 1, colour" onerror="this.remove()"><figcaption>Colour</figcaption></figure>
+      <figure class="ph"><img src="assets/8bd4101_kitchen_classif.jpg" alt="Scene 1, semantic labels" onerror="this.remove()"><figcaption>Semantic</figcaption></figure>
+      <figure class="ph"><img src="assets/8bd4101_kitchen_intensity.jpg" alt="Scene 1, intensity" onerror="this.remove()"><figcaption>Intensity</figcaption></figure>
+    </div>
+
+    <!-- Slideshow of some figure -->
+    <div class="slideshow" role="region" aria-roledescription="carousel" aria-label="More PICS scenes">
+      <div class="frame">
+        <div class="slides" tabindex="0">
+          <figure>
+            <img src="assets/8bd4101_bathroom.png" alt="Bathroom for scene 8bd4101" loading="lazy">
+            <figcaption>Bathroom for scene 8bd4101.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/7d3b8e13_bathroom.png" alt="Bathroom for scene 7d3b8e13" loading="lazy">
+            <figcaption>Bathroom for scene 7d3b8e13.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/8bd4101_table.png" alt="Kitchen table of scene 8bd4101" loading="lazy">
+            <figcaption>A kitchen table in scene 8bd4101.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/164970_bedroom_classif.jpg" alt="Bedroom point cloud with semantic labels" loading="lazy">
+            <figcaption>Bedroom point cloud with semantic labels for scene 164970.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/8bd4101_louverdoor_artefacts.png" alt="Bedroom point cloud with semantic labels" loading="lazy">
+            <figcaption>3D layout of a bathroom viewed from the scanner's position.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/8bd4101louverdoor_classif_artifacts.png" alt="Bedroom point cloud with semantic labels" loading="lazy">
+            <figcaption>Point cloud of a bathroom with semantic labels, viewed from the scanner's position.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/8bd4101louverdoor_intensity_artifacts.png" alt="Bedroom point cloud with semantic labels" loading="lazy">
+            <figcaption>Point cloud of a bathroom colored by intensity, viewed from the scanner's position.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/7d3b8e13_cropsection_labels.png" alt="Cropsection with semantic labels" loading="lazy">
+            <figcaption>Cropped section view of the point cloud from scene ``7d3b8e13'', colored by semantic labels.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/7d3b8e13_cropsection_intensity.png" alt="Cropsection with semantic labels" loading="lazy">
+            <figcaption>Cropped section view of the point cloud from scene ``7d3b8e13'', colored by intensity.</figcaption>
+          </figure>
+        </div>
+        <button type="button" class="prev" aria-label="Previous slide">&#8249;</button>
+        <button type="button" class="next" aria-label="Next slide">&#8250;</button>
+      </div>
+      <div class="dots"></div>
+    </div>
+
+  </section>
+
+  <!-- section with the PICS finetune results -->
+  <section id="pretraining_on_ipcs">
+  <h2>⚙️ Pretraining &amp; Finetuning</h2>
+
+  <p>
+    PICS is meant as a pretraining source. We first train 3D segmentation backbones on PICS,
+    then finetune them on real indoor scans.
+  </p>
+
+  <h3>1. Pretraining on PICS</h3>
+  <p>
+    We train Superpoint Transformer (SPT) and LitePT for semantic segmentation on PICS.
+    The figure shows the SPT model on a synthetic kitchen scene.
+  </p>
+
+  <figure class="gallery-fig">
+    <div class="gallery">
+      <figure><img src="assets/2bd91acc_kitchen_prediction.png" alt="SPT prediction on a synthetic PICS kitchen scene" onerror="this.remove()"><figcaption>SPT prediction</figcaption></figure>
+      <figure><img src="assets/2bd91acc_kitchen_preidction_with_error.png" alt="SPT prediction with errors in red" onerror="this.remove()"><figcaption>Errors in red</figcaption></figure>
+      <figure><img src="assets/2bd91acc_kitchen_ground_truth.png" alt="Ground truth labels of the kitchen scene" onerror="this.remove()"><figcaption>Ground truth</figcaption></figure>
+    </div>
+    <figcaption class="gallery-caption">
+      Segmentation predictions and ground truth for a scene of PICS (``2bd91acc'').  Incorrectly predicted points are highlighted in red. Since ``Scan artifacts'' are not learned during the pretraining, they are deleted from illustration. Semantic classes are assigned distinct colors sampled from a continuous color ramp and are ordered alphabetically.
+      <span class="ramp-legend">
+        <span class="ramp-label">ballon</span>
+        <span class="ramp-bar" role="img" aria-label="Colour scale from light green through yellow, orange, brown and dark gray to white"></span>
+        <span class="ramp-label">wineglass</span>
+      </span>
+    </figcaption>
+  </figure>
+
+
+  <h3>2. Finetuning on real data</h3>
+  <p>
+    We then finetune the pretrained models on real scans, and compare them with training from scratch
+    and with pretraining on ScanNet.
+  </p>
+
+  <div class="table-wrap">
+      <table>
+        <thead><tr style="border-bottom: 2px solid black;"><th>Model</th><th>Pretraining</th><th>3DSES mIoU</th><th>INLUT3D mIoU</th></tr></thead>
+        <tbody>
+          <tr><td>SPT</td><td>None</td><td>58.9</td><td>53.0</td></tr>
+          <tr><td>SPT</td><td>ScanNet</td><td>73.1</td><td>60.1</td></tr>
+          <tr style="border-bottom: 2px solid black;"><td>SPT</td><td>PICS</td><td><b>76.8</b></td><td><b>63.6</b></td></tr>
+          <tr><td>LitePT</td><td>None</td><td>44.9</td><td>51.4</td></tr>
+          <tr><td>LitePT</td><td>ScanNet</td><td>72.5</td><td><b>63.9</b></td></tr>
+          <tr><td>LitePT</td><td>PICS</td><td><b>74.2</b></td><td>63.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  <p>
+    Training details, including all hyperparameters, are given in the paper.<br>
+    <a class="button ghost inline" href="#" style="display: table; margin: 12px auto 0;">
+      Read the paper
+    </a>
+
+  <!-- Code and data link / describe the tools and how to use it -->
+  <section id="code_and_data">
+    <h2>🖥️ Code and data</h2>
+
+    <p>
+      Everything needed to reproduce PICS is released in separate repositories,
+      each with its own installation instructions.
+    </p>
+
+    <div class="code-list">
+      <ul>
+        <li>
+          <b><a href="https://huggingface.co/datasets/merizetm/PICS">Dataset</a></b>
+          <span>Point clouds, labels and dataset card on Hugging Face.</span>
+        </li>
+
+        <li>
+          <b><a href="https://github.com/merizetm/PICS_scene_generation">Scene generation</a></b>
+          <span>Procedural generation of the indoor scenes.</span>
+        </li>
+
+        <li>
+          <b><a href="https://github.com/merizetm/PICS_pointcloud_generation">Scanning</a></b>
+          <span>Simulated laser scanning and automatic labels.</span>
+        </li>
+      </ul>
+    </div>
+
+    <h3>🎲 Try TinyPICS first</h3>
+      <p>
+        Not ready to download the full dataset? Start with <b>TinyPICS</b>: 10 scenes (about 20 GB), with the same format and classes as the full dataset.
+      </p>
+
+     <a class="button ghost" 
+          href="https://huggingface.co/datasets/merizetm/TinyPICS"
+          target="_blank" rel="noopener noreferrer"
+        style="display: table; margin: 16px auto;">
+      <span class="coming-icon"></span>TinyPICS <span class="coming-badge">Explore</span></a>
+
+    <p><b>Quick example:</b> Load a point cloud directly into NumPy.</p>
+
+    <div class="code-container">
+      <button type="button" class="copy-btn">Copy Python</button>
+      <pre><code class="language-python">import pandas as pd
+url = "hf://datasets/merizetm/TinyPICS/e1a54cc/e1a54cc_dining-room_0_0_exterior_frames_48_to_48.parquet"
+df = pd.read_parquet(url)
+points = df[["x", "y", "z"]].to_numpy()</code></pre>
+    </div>
+
+    <hr>
+
+    <h3>📥 Download the full PICS dataset</h3>
+      <p>Ready to use the complete dataset? Download it with:</p>
+      <div class="code-container">
+        <button type="button" class="copy-btn">Copy Python</button>
+        <pre><code class="language-python">from huggingface_hub import snapshot_download
+snapshot_download(
+  repo_id="merizetm/PICS",
+  repo_type="dataset",
+  local_dir="PICS"
+)</code></pre>
+      </div>
+
+    <h3>🎨 Interested in how the dataset was created?</h3>
+      <p>
+        Take a look at our
+        <a href="https://huggingface.co/datasets/merizetm/3D_PICS">3D scene repository</a>,
+        which contains all the Blender scenes used to create PICS.
+      </p>
+
+  </section>
+
+
+  <!-- License section for sharing PICS -->
+  <section class="license">
+  <h2>📜License</h2>
+  <p>
+    <a class="license-badge" href="https://creativecommons.org/licenses/by/4.0/"
+       target="_blank" rel="license noopener noreferrer">CC BY 4.0</a>
+    The PICS dataset may be shared and adapted, including commercially, with appropriate credit,
+    a link to the license, and a note of any changes. The code is released under MIT, see each repository.
+  </p>
+  </section>
+
+  <!-- Section for the bibtex -->
+  <section id="cite">
+    <h2>📝Citation</h2>
+    <div class="cite">
+      <button type="button" id="copy">Copy BibTeX</button>
+      <pre><code id="bibtex">@inproceedings{merizette_pics,
+    title={{PICS: a billion-scale 3D point cloud dataset of synthetic indoor environments}},
+    author={Mérizette, Maxime and Audebert, Nicolas and Kervella, Pierre and Verdun, Jérôme},
+    booktitle={Proceedings of the IEEE International Conference on 3D Vision},
+    year={2027}
+}</code></pre>
+    </div>
+  </section>
+
+</main>
+
+
+<footer id="wrap">
+  <div class="wrap">
+    <h2>💳 Acknowledgments</h2>
+    <p>
+      PICS is built on and evaluated with open-source work. Scenes are generated with
+    <a href="https://arxiv.org/abs/2406.11824">Infinigen Indoors</a> and scanned with
+    <a href="https://github.com/ln-12/blainder-range-scanner">blainder-range-scanner</a>.
+    To measure the benefit of PICS as a pretraining dataset, we pretrain and finetune
+    <a href="https://github.com/drprojects/superpoint_transformer">Superpoint Transformer</a> (SPT) and <a href="https://github.com/prs-eth/LitePT">LitePT</a>,
+    using the authors' public code.
+    This work was granted access to the HPC resources of IDRIS under the allocation AD011013970R[2-3] made by GENCI.
+  </p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
